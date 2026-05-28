@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.vuetsspringboot.mapper.AttrInfoMapper">
+
+    <select id="checkCategoryLevel" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM category c1
+                                 JOIN category c2 ON c2.parent_id = c1.id
+                                 JOIN category c3 ON c3.parent_id = c2.id
+        WHERE c1.id = #{category1Id} AND c2.id = #{category2Id} AND c3.id = #{category3Id}
+    </select>
+
+    <!-- 核心修改：适配VO类的List<AttrValueVo>类型，返回JSON数组且字段名匹配 -->
+    <select id="getAttrInfoByCategory3Id" resultType="com.example.vuetsspringboot.vo.AttrInfoVo">
+        SELECT ai.attr_id      as attrId,
+               ai.attr_name    as attrName,
+               ai.category3_id as category3Id,
+               -- 关键：字段名改为attrValueId（匹配VO里的AttrValueVo.attrValueId），空值返回空数组
+               IFNULL(
+                       JSON_ARRAYAGG(
+                               JSON_OBJECT('attrValueId', av.attr_value_id, 'valueName', av.value_name)
+                       ),
+                       JSON_ARRAY()
+               )               as attrValueList
+        FROM pms_base_attr_info ai
+                 LEFT JOIN pms_base_attr_value av ON ai.attr_id = av.attr_id
+        WHERE ai.category3_id = #{category3Id}
+        GROUP BY ai.attr_id, ai.attr_name, ai.category3_id
+    </select>
+
+</mapper>

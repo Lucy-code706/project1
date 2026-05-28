@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.vuetsspringboot.mapper.SysPermissionMapper">
+
+    <!-- 根据角色ID查询权限列表 -->
+    <select id="selectPermissionByRoleId" resultType="com.example.vuetsspringboot.entity.SysPermission">
+        SELECT p.id, p.parent_id, p.name, p.permission_code, p.to_code, p.type, p.status, p.level, p.create_time, p.update_time
+        FROM sys_permission p
+                 LEFT JOIN sys_role_permission rp ON p.id = rp.permission_id
+        WHERE rp.role_id = #{roleId}
+        ORDER BY p.level ASC, p.id ASC
+    </select>
+
+</mapper>
